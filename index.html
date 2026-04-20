@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المستشفى - إدارة المرضى والمواعيد</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary-color: #1a73e8;
+            --secondary-color: #0d47a1;
+            --accent-color: #34a853;
+            --danger-color: #ea4335;
+            --warning-color: #fbbc05;
+            --light-color: #f8f9fa;
+            --dark-color: #202124;
+            --gray-color: #5f6368;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --border-radius: 10px;
+            --transition: all 0.3s ease;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: var(--dark-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            color: var(--dark-color);
+        }
+        
+        .header-controls {
+            display: flex;
+            gap: 15px;
+        }
+        
+        /* Navigation Styles */
+        nav {
+            background-color: white;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        
+        .nav-tabs li {
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+        }
+        
+        .nav-tabs li a {
+            display: block;
+            padding: 20px;
+            text-decoration: none;
+            color: var(--gray-color);
+            font-weight: 600;
+            transition: var(--transition);
+            border-bottom: 3px solid transparent;
+        }
+        
+        .nav-tabs li a:hover {
+            background-color: #f8f9fa;
+            color: var(--primary-color);
+        }
+        
+        .nav-tabs li a.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            background-color: #f0f7ff;
+        }
+        
+        .nav-tabs li a i {
+            margin-left: 8px;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Panel Styles */
+        .panel {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .panel-header h2 {
+            font-size: 1.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .panel-header h2 i {
+            color: var(--primary-color);
+        }
+        
+        /* Button Styles */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-success {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #2e8b57;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c62828;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+        }
+        
+        .btn-warning:hover {
+            background-color: #e6ac00;
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+        }
+        
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background-color: #f0f7ff;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-confirmed {
+            background-color: #e6f4ea;
+            color: var(--accent-color);
+        }
+        
+        .status-pending {
+            background-color: #fef7e0;
+            color: var(--warning-color);
+        }
+        
+        .status-cancelled {
+            background-color: #fce8e6;
+            color: var(--danger-color);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .action-btn.edit {
+            background-color: #e8f0fe;
+            color: var(--primary-color);
+        }
+        
+        .action-btn.delete {
+            background-color: #fce8e6;
+            color: var(--danger-color);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .stat-card:nth-child(1) .stat-icon {
+            background-color: #e8f0fe;
+            color: var(--primary-color);
+        }
+        
+        .stat-card:nth-child(2) .stat-icon {
+            background-color: #e6f4ea;
+            color: var(--accent-color);
+        }
+        
+        .stat-card:nth-child(3) .stat-icon {
+            background-color: #fef7e0;
+            color: var(--warning-color);
+        }
+        
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .stat-info p {
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            position: sticky;
+            top: 30px;
+        }
+        
+        .today-appointments {
+            margin-bottom: 30px;
+        }
+        
+        .appointment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: var(--transition);
+        }
+        
+        .appointment-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .appointment-info h4 {
+            margin-bottom: 5px;
+        }
+        
+        .appointment-info p {
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+        
+        .appointment-time {
+            background-color: #f0f7ff;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            font-size: 1.4rem;
+            color: var(--dark-color);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-color);
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .panel-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+        }
+        
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray-color);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-hospital-alt"></i>
+                <h1>نظام إدارة المستشفى</h1>
+            </div>
+            <div class="header-controls">
+                <div class="current-date">
+                    <span id="currentDate"></span>
+                </div>
+                <button class="btn btn-primary" id="addNewPatientBtn">
+                    <i class="fas fa-user-plus"></i> إضافة مريض جديد
+                </button>
+            </div>
+        </header>
+        
+        <!-- Navigation Tabs -->
+        <nav>
+            <ul class="nav-tabs">
+                <li><a href="#" class="active" data-tab="dashboard"><i class="fas fa-home"></i> لوحة التحكم</a></li>
+                <li><a href="#" data-tab="patients"><i class="fas fa-users"></i> إدارة المرضى</a></li>
+                <li><a href="#" data-tab="appointments"><i class="fas fa-calendar-check"></i> حجز المواعيد</a></li>
+                <li><a href="#" data-tab="calendar"><i class="fas fa-calendar-alt"></i> تقويم المواعيد</a></li>
+            </ul>
+        </nav>
+        
+        <!-- Stats Section -->
+        <div class="stats-container" id="statsContainer">
+            <!-- Stats will be populated by JS -->
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel (Main Content) -->
+            <div class="left-panel">
+                <!-- Patients Panel (Hidden by default) -->
+                <div class="panel" id="patientsPanel" style="display: none;">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-users"></i> قائمة المرضى</h2>
+                        <button class="btn btn-primary" id="addPatientBtn">
+                            <i class="fas fa-plus"></i> إضافة مريض
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table id="patientsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>الاسم</th>
+                                    <th>العمر</th>
+                                    <th>الجنس</th>
+                                    <th>الهاتف</th>
+                                    <th>تاريخ التسجيل</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patientsTableBody">
+                                <!-- Patients will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" id="emptyPatients" style="display: none;">
+                        <i class="fas fa-user-friends"></i>
+                        <h3>لا يوجد مرضى مسجلين</h3>
+                        <p>انقر على زر "إضافة مريض" لبدء تسجيل المرضى</p>
+                    </div>
+                </div>
+                
+                <!-- Appointments Panel (Hidden by default) -->
+                <div class="panel" id="appointmentsPanel" style="display: none;">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-calendar-check"></i> إدارة المواعيد</h2>
+                        <button class="btn btn-success" id="addAppointmentBtn">
+                            <i class="fas fa-plus"></i> حجز موعد جديد
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table id="appointmentsTable">
+                            <thead>
+                                <tr>
+                                    <th>رقم الموعد</th>
+                                    <th>اسم المريض</th>
+                                    <th>التاريخ</th>
+                                    <th>الوقت</th>
+                                    <th>القسم</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointmentsTableBody">
+                                <!-- Appointments will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" id="emptyAppointments" style="display: none;">
+                        <i class="fas fa-calendar-times"></i>
+                        <h3>لا توجد مواعيد محجوزة</h3>
+                        <p>انقر على زر "حجز موعد جديد" لبدء إضافة المواعيد</p>
+                    </div>
+                </div>
+                
+                <!-- Calendar Panel (Hidden by default) -->
+                <div class="panel" id="calendarPanel" style="display: none;">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-calendar-alt"></i> تقويم المواعيد</h2>
+                        <div>
+                            <button class="btn btn-primary" id="prevMonthBtn">
+                                <i class="fas fa-chevron-right"></i> الشهر السابق
+                            </button>
+                            <button class="btn btn-primary" id="nextMonthBtn">
+                                الشهر التالي <i class="fas fa-chevron-left"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="calendarContainer">
+                        <!-- Calendar will be populated by JS -->
+                    </div>
+                </div>
+                
+                <!-- Dashboard Panel (Visible by default) -->
+                <div class="panel" id="dashboardPanel">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-home"></i> لوحة التحكم</h2>
+                        <button class="btn btn-primary" id="refreshDashboardBtn">
+                            <i class="fas fa-sync-alt"></i> تحديث البيانات
+                        </button>
+                    </div>
+                    <div>
+                        <h3 style="margin-bottom: 20px; color: var(--dark-color);">نظرة عامة على النظام</h3>
+                        <p style="margin-bottom: 20px; line-height: 1.8;">
+                            نظام إدارة المستشفى هو نظام متكامل لإدارة بيانات المرضى وحجز المواعيد في المستشفيات والعيادات الطبية. 
+                            يتيح النظام للمستخدمين تسجيل المرضى الجدد، حجز المواعيد، متابعة حالة المواعيد، وعرض التقارير الإحصائية.
+                        </p>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px;">
+                            <div style="background-color: #f0f7ff; padding: 20px; border-radius: var(--border-radius);">
+                                <h4 style="margin-bottom: 15px; color: var(--primary-color);">
+                                    <i class="fas fa-info-circle"></i> تعليمات سريعة
+                                </h4>
+                                <ul style="list-style-position: inside;">
+                                    <li style="margin-bottom: 8px;">لإضافة مريض جديد، انقر على زر "إضافة مريض جديد" في الأعلى</li>
+                                    <li style="margin-bottom: 8px;">لحجز موعد، انتقل إلى قسم "حجز المواعيد"</li>
+                                    <li style="margin-bottom: 8px;">لعرض تقويم المواعيد، انتقل إلى قسم "تقويم المواعيد"</li>
+                                    <li style="margin-bottom: 8px;">يمكنك تعديل أو حذف البيانات من خلال أزرار الإجراءات في الجداول</li>
+                                </ul>
+                            </div>
+                            
+                            <div style="background-color: #e6f4ea; padding: 20px; border-radius: var(--border-radius);">
+                                <h4 style="margin-bottom: 15px; color: var(--accent-color);">
+                                    <i class="fas fa-bell"></i> التنبيهات الهامة
+                                </h4>
+                                <ul style="list-style-position: inside;">
+                                    <li style="margin-bottom: 8px;">يوجد <span id="pendingAppointmentsCount">0</span> موعد معلق يحتاج تأكيد</li>
+                                    <li style="margin-bottom: 8px;">يوجد <span id="todayAppointmentsCount">0</span> موعد اليوم</li>
+                                    <li style="margin-bottom: 8px;">آخر مريض تمت إضافته: <span id="lastPatientAdded">لا يوجد</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Sidebar -->
+            <div class="sidebar">
+                <!-- Today's Appointments -->
+                <div class="panel today-appointments">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-clock"></i> مواعيد اليوم</h2>
+                        <span class="btn btn-warning" id="todayDate"></span>
+                    </div>
+                    <div id="todayAppointmentsList">
+                        <!-- Today's appointments will be populated by JS -->
+                    </div>
+                    <div class="empty-state" id="emptyTodayAppointments">
+                        <i class="fas fa-calendar-check"></i>
+                        <h3>لا توجد مواعيد اليوم</h3>
+                        <p>لا توجد مواعيد محجوزة لهذا اليوم</p>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-bolt"></i> إجراءات سريعة</h2>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <button class="btn btn-primary" id="quickAddPatientBtn">
+                            <i class="fas fa-user-plus"></i> إضافة مريض جديد
+                        </button>
+                        <button class="btn btn-success" id="quickAddAppointmentBtn">
+                            <i class="fas fa-calendar-plus"></i> حجز موعد جديد
+                        </button>
+                        <button class="btn btn-warning" id="quickViewCalendarBtn">
+                            <i class="fas fa-calendar-alt"></i> عرض التقويم
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modals -->
+    <!-- Add/Edit Patient Modal -->
+    <div class="modal" id="patientModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="patientModalTitle">إضافة مريض جديد</h3>
+                <button class="close-modal" id="closePatientModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="patientForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="patientName">الاسم الكامل *</label>
+                            <input type="text" id="patientName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="patientAge">العمر *</label>
+                            <input type="number" id="patientAge" min="0" max="120" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="patientGender">الجنس *</label>
+                            <select id="patientGender" required>
+                                <option value="">اختر الجنس</option>
+                                <option value="ذكر">ذكر</option>
+                                <option value="أنثى">أنثى</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="patientPhone">رقم الهاتف *</label>
+                            <input type="tel" id="patientPhone" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="patientAddress">العنوان</label>
+                        <input type="text" id="patientAddress">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="patientNotes">ملاحظات</label>
+                        <textarea id="patientNotes" rows="3"></textarea>
+                    </div>
+                    
+                    <input type="hidden" id="patientId">
+                    
+                    <div style="display: flex; gap: 15px; margin-top: 25px;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1;">
+                            حفظ البيانات
+                        </button>
+                        <button type="button" class="btn btn-danger" id="cancelPatientBtn" style="flex: 1;">
+                            إلغاء
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add/Edit Appointment Modal -->
+    <div class="modal" id="appointmentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="appointmentModalTitle">حجز موعد جديد</h3>
+                <button class="close-modal" id="closeAppointmentModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="appointmentForm">
+                    <div class="form-group">
+                        <label for="appointmentPatient">المريض *</label>
+                        <select id="appointmentPatient" required>
+                            <option value="">اختر المريض</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="appointmentDate">التاريخ *</label>
+                            <input type="date" id="appointmentDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="appointmentTime">الوقت *</label>
+                            <input type="time" id="appointmentTime" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="appointmentDepartment">القسم *</label>
+                            <select id="appointmentDepartment" required>
+                                <option value="">اختر القسم</option>
+                                <option value="العيادة العامة">العيادة العامة</option>
+                                <option value="طب القلب">طب القلب</option>
+                                <option value="طب الأعصاب">طب الأعصاب</option>
+                                <option value="طب الأطفال">طب الأطفال</option>
+                                <option value="جراحة العظام">جراحة العظام</option>
+                                <option value="طب النساء والتوليد">طب النساء والتوليد</option>
+                                <option value="طب العيون">طب العيون</option>
+                                <option value="طب الأسنان">طب الأسنان</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="appointmentStatus">الحالة *</label>
+                            <select id="appointmentStatus" required>
+                                <option value="معلق">معلق</option>
+                                <option value="مؤكد">مؤكد</option>
+                                <option value="ملغى">ملغى</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="appointmentReason">سبب الزيارة</label>
+                        <textarea id="appointmentReason" rows="3" placeholder="وصف الأعراض أو سبب الزيارة"></textarea>
+                    </div>
+                    
+                    <input type="hidden" id="appointmentId">
+                    
+                    <div style="display: flex; gap: 15px; margin-top: 25px;">
+                        <button type="submit" class="btn btn-success" style="flex: 1;">
+                            حفظ الموعد
+                        </button>
+                        <button type="button" class="btn btn-danger" id="cancelAppointmentBtn" style="flex: 1;">
+                            إلغاء
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize data
+        let patients = JSON.parse(localStorage.getItem('hospitalPatients')) || [];
+        let appointments = JSON.parse(localStorage.getItem('hospitalAppointments')) || [];
+        let currentPatientId = patients.length > 0 ? Math.max(...patients.map(p => p.id)) + 1 : 1;
+        let currentAppointmentId = appointments.length > 0 ? Math.max(...appointments.map(a => a.id)) + 1 : 1;
+        
+        // Current date for display
+        const today = new Date();
+        const todayFormatted = formatDate(today);
+        
+        // DOM Elements
+        const currentDateEl = document.getElementById('currentDate');
+        const todayDateEl = document.getElementById('todayDate');
+        const navTabs = document.querySelectorAll('.nav-tabs a');
+        const panels = {
+            dashboard: document.getElementById('dashboardPanel'),
+            patients: document.getElementById('patientsPanel'),
+            appointments: document.getElementById('appointmentsPanel'),
+            calendar: document.getElementById('calendarPanel')
+        };
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current date
+            currentDateEl.textContent = formatDateWithDay(today);
+            todayDateEl.textContent = formatDateWithDay(today);
+            
+            // Load initial data
+            loadStats();
+            loadPatientsTable();
+            loadAppointmentsTable();
+            loadTodayAppointments();
+            loadCalendar();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Show dashboard by default
+            showPanel('dashboard');
+        });
+        
+        // Format date functions
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        
+        function formatDateWithDay(date) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('ar-SA', options);
+        }
+        
+        function formatDateForDisplay(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ar-SA');
+        }
+        
+        function formatTimeForDisplay(timeString) {
+            return timeString;
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Navigation tabs
+            navTabs.forEach(tab => {
+                tab.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const tabName = this.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    navTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding panel
+                    showPanel(tabName);
+                });
+            });
+            
+            // Add patient buttons
+            document.getElementById('addNewPatientBtn').addEventListener('click', () => openPatientModal());
+            document.getElementById('addPatientBtn').addEventListener('click', () => openPatientModal());
+            document.getElementById('quickAddPatientBtn').addEventListener('click', () => openPatientModal());
+            
+            // Add appointment buttons
+            document.getElementById('addAppointmentBtn').addEventListener('click', () => openAppointmentModal());
+            document.getElementById('quickAddAppointmentBtn').addEventListener('click', () => openAppointmentModal());
+            
+            // Quick view calendar
+            document.getElementById('quickViewCalendarBtn').addEventListener('click', () => {
+                navTabs.forEach(t => t.classList.remove('active'));
+                document.querySelector('[data-tab="calendar"]').classList.add('active');
+                showPanel('calendar');
+            });
+            
+            // Refresh dashboard
+            document.getElementById('refreshDashboardBtn').addEventListener('click', () => {
+                loadStats();
+                loadTodayAppointments();
+                showNotification('تم تحديث البيانات بنجاح', 'success');
+            });
+            
+            // Calendar navigation
+            document.getElementById('prevMonthBtn').addEventListener('click', () => navigateCalendar(-1));
+            document.getElementById('nextMonthBtn').addEventListener('click', () => navigateCalendar(1));
+            
+            // Modal close buttons
+            document.getElementById('closePatientModal').addEventListener('click', () => closePatientModal());
+            document.getElementById('cancelPatientBtn').addEventListener('click', () => closePatientModal());
+            document.getElementById('closeAppointmentModal').addEventListener('click', () => closeAppointmentModal());
+            document.getElementById('cancelAppointmentBtn').addEventListener('click', () => closeAppointmentModal());
+            
+            // Form submissions
+            document.getElementById('patientForm').addEventListener('submit', savePatient);
+            document.getElementById('appointmentForm').addEventListener('submit', saveAppointment);
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target.id === 'patientModal') closePatientModal();
+                if (e.target.id === 'appointmentModal') closeAppointmentModal();
+            });
+        }
+        
+        // Show/hide panels
+        function showPanel(panelName) {
+            // Hide all panels
+            Object.values(panels).forEach(panel => {
+                panel.style.display = 'none';
+            });
+            
+            // Show selected panel
+            if (panels[panelName]) {
+                panels[panelName].style.display = 'block';
+                
+                // Refresh data if needed
+                if (panelName === 'patients') {
+                    loadPatientsTable();
+                } else if (panelName === 'appointments') {
+                    loadAppointmentsTable();
+                } else if (panelName === 'calendar') {
+                    loadCalendar();
+                }
+            }
+        }
+        
+        // Load statistics
+        function loadStats() {
+            const statsContainer = document.getElementById('statsContainer');
+            const totalPatients = patients.length;
+            const totalAppointments = appointments.length;
+            const todayApps = appointments.filter(a => a.date === todayFormatted).length;
+            const pendingApps = appointments.filter(a => a.status === 'معلق').length;
+            
+            // Update dashboard alerts
+            document.getElementById('pendingAppointmentsCount').textContent = pendingApps;
+            document.getElementById('todayAppointmentsCount').textContent = todayApps;
+            document.getElementById('lastPatientAdded').textContent = patients.length > 0 ? patients[patients.length - 1].name : 'لا يوجد';
+            
+            statsContainer.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-injured"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>${totalPatients}</h3>
+                        <p>إجمالي المرضى</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>${totalAppointments}</h3>
+                        <p>إجمالي المواعيد</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>${todayApps}</h3>
+                        <p>مواعيد اليوم</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>${pendingApps}</h3>
+                        <p>مواعيد معلقة</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Load patients table
+        function loadPatientsTable() {
+            const tableBody = document.getElementById('patientsTableBody');
+            const emptyState = document.getElementById('emptyPatients');
+            
+            if (patients.length === 0) {
+                tableBody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            tableBody.innerHTML = patients.map(patient => `
+                <tr>
+                    <td>${patient.id}</td>
+                    <td>${patient.name}</td>
+                    <td>${patient.age}</td>
+                    <td>${patient.gender}</td>
+                    <td>${patient.phone}</td>
+                    <td>${formatDateForDisplay(patient.registrationDate)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn edit" onclick="editPatient(${patient.id})">
+                                <i class="fas fa-edit"></i> تعديل
+                            </button>
+                            <button class="action-btn delete" onclick="deletePatient(${patient.id})">
+                                <i class="fas fa-trash"></i> حذف
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // Load appointments table
+        function loadAppointmentsTable() {
+            const tableBody = document.getElementById('appointmentsTableBody');
+            const emptyState = document.getElementById('emptyAppointments');
+            
+            if (appointments.length === 0) {
+                tableBody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            // Sort appointments by date (newest first)
+            const sortedAppointments = [...appointments].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            tableBody.innerHTML = sortedAppointments.map(appointment => {
+                const patient = patients.find(p => p.id === appointment.patientId);
+                const statusClass = appointment.status === 'مؤكد' ? 'status-confirmed' : 
+                                   appointment.status === 'معلق' ? 'status-pending' : 'status-cancelled';
+                
+                return `
+                    <tr>
+                        <td>${appointment.id}</td>
+                        <td>${patient ? patient.name : 'مريض محذوف'}</td>
+                        <td>${formatDateForDisplay(appointment.date)}</td>
+                        <td>${formatTimeForDisplay(appointment.time)}</td>
+                        <td>${appointment.department}</td>
+                        <td><span class="status ${statusClass}">${appointment.status}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn edit" onclick="editAppointment(${appointment.id})">
+                                    <i class="fas fa-edit"></i> تعديل
+                                </button>
+                                <button class="action-btn delete" onclick="deleteAppointment(${appointment.id})">
+                                    <i class="fas fa-trash"></i> حذف
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // Load today's appointments
+        function loadTodayAppointments() {
+            const container = document.getElementById('todayAppointmentsList');
+            const emptyState = document.getElementById('emptyTodayAppointments');
+            
+            const todayApps = appointments.filter(a => a.date === todayFormatted && a.status !== 'ملغى');
+            
+            if (todayApps.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            // Sort by time
+            todayApps.sort((a, b) => a.time.localeCompare(b.time));
+            
+            container.innerHTML = todayApps.map(appointment => {
+                const patient = patients.find(p => p.id === appointment.patientId);
+                if (!patient) return '';
+                
+                return `
+                    <div class="appointment-item">
+                        <div class="appointment-info">
+                            <h4>${patient.name}</h4>
+                            <p>${appointment.department}</p>
+                        </div>
+                        <div class="appointment-time">${formatTimeForDisplay(appointment.time)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Load calendar
+        let currentCalendarMonth = today.getMonth();
+        let currentCalendarYear = today.getFullYear();
+        
+        function loadCalendar() {
+            const container = document.getElementById('calendarContainer');
+            
+            // Create calendar header with month/year
+            const monthNames = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+                              "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+            
+            const monthName = monthNames[currentCalendarMonth];
+            const year = currentCalendarYear;
+            
+            // Get first day of the month and number of days
+            const firstDay = new Date(year, currentCalendarMonth, 1);
+            const lastDay = new Date(year, currentCalendarMonth + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDay = firstDay.getDay(); // 0 = Sunday, 1 = Monday, etc.
+            
+            // Adjust for Arabic week starting on Saturday (6)
+            const adjustedStartingDay = (startingDay + 1) % 7;
+            
+            // Create calendar HTML
+            let calendarHTML = `
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <h3 style="color: var(--dark-color);">${monthName} ${year}</h3>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 10px;">
+                    <div style="text-align: center; font-weight: bold; padding: 10px; background-color: #f0f7ff; border-radius: 5px;">السبت</div>
+                    <div style="text-align: center; font-weight: bold; padding: 10px; background-color: #f0f7ff; border-radius: 5px;">الأحد</div>
+                    <div style="text-align: center; font-weight: bold; padding: 10px; background-color: #f0f7ff; border-radius: 5px;">الإثنين</div>
+                    <div style="text-align: center; font-weight: bold; padding: 10px; background-color: #f0f7ff; border-radius: 5px;">الثلاثاء</div>
+                    <div style="text-align: center; font-weight: bold; padding: 10px; background-color: #f0f7ff; border-radius: 5px;">الأربعاء</div>
+                    <div style="text-align: center; font-weight: bold; padding: 10px; background-color: #f0f7ff; border-radius: 5px;">الخميس</div>
+                    <div style="text-align: center; font-weight: bold; padding: 10px; background-color: #f0f7ff; border-radius: 5px;">الجمعة</div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;">
+            `;
+            
+            // Add empty cells for days before the first day of the month
+            for (let i = 0; i < adjustedStartingDay; i++) {
+                calendarHTML += `<div style="padding: 15px; text-align: center; background-color: #f8f9fa; border-radius: 5px; min-height: 80px;"></div>`;
+            }
+            
+            // Add days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(currentCalendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayAppointments = appointments.filter(a => a.date === dateStr && a.status !== 'ملغى');
+                const isToday = dateStr === todayFormatted;
+                
+                calendarHTML += `
+                    <div style="padding: 10px; text-align: center; background-color: ${isToday ? '#e6f4ea' : 'white'}; border-radius: 5px; min-height: 80px; border: ${isToday ? '2px solid var(--accent-color)' : '1px solid #eee'};">
+                        <div style="font-weight: bold; margin-bottom: 5px;">${day}</div>
+                        <div style="font-size: 0.8rem;">
+                            ${dayAppointments.length > 0 ? 
+                                `<span style="display: inline-block; background-color: var(--primary-color); color: white; padding: 2px 6px; border-radius: 10px; margin-top: 3px;">${dayAppointments.length} موعد</span>` 
+                                : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            calendarHTML += `</div>`;
+            container.innerHTML = calendarHTML;
+        }
+        
+        function navigateCalendar(direction) {
+            // Update month and year
+            currentCalendarMonth += direction;
+            
+            // Handle year change
+            if (currentCalendarMonth < 0) {
+                currentCalendarMonth = 11;
+                currentCalendarYear--;
+            } else if (currentCalendarMonth > 11) {
+                currentCalendarMonth = 0;
+                currentCalendarYear++;
+            }
+            
+            // Reload calendar
+            loadCalendar();
+        }
+        
+        // Patient modal functions
+        function openPatientModal(patientId = null) {
+            const modal = document.getElementById('patientModal');
+            const form = document.getElementById('patientForm');
+            const modalTitle = document.getElementById('patientModalTitle');
+            
+            if (patientId) {
+                // Edit mode
+                modalTitle.textContent = 'تعديل بيانات المريض';
+                const patient = patients.find(p => p.id === patientId);
+                
+                if (patient) {
+                    document.getElementById('patientId').value = patient.id;
+                    document.getElementById('patientName').value = patient.name;
+                    document.getElementById('patientAge').value = patient.age;
+                    document.getElementById('patientGender').value = patient.gender;
+                    document.getElementById('patientPhone').value = patient.phone;
+                    document.getElementById('patientAddress').value = patient.address || '';
+                    document.getElementById('patientNotes').value = patient.notes || '';
+                }
+            } else {
+                // Add mode
+                modalTitle.textContent = 'إضافة مريض جديد';
+                form.reset();
+                document.getElementById('patientId').value = '';
+            }
+            
+            modal.style.display = 'flex';
+        }
+        
+        function closePatientModal() {
+            document.getElementById('patientModal').style.display = 'none';
+            document.getElementById('patientForm').reset();
+        }
+        
+        function savePatient(e) {
+            e.preventDefault();
+            
+            const patientId = document.getElementById('patientId').value;
+            const patientData = {
+                id: patientId ? parseInt(patientId) : currentPatientId++,
+                name: document.getElementById('patientName').value,
+                age: document.getElementById('patientAge').value,
+                gender: document.getElementById('patientGender').value,
+                phone: document.getElementById('patientPhone').value,
+                address: document.getElementById('patientAddress').value,
+                notes: document.getElementById('patientNotes').value,
+                registrationDate: patientId ? patients.find(p => p.id === parseInt(patientId)).registrationDate : formatDate(today)
+            };
+            
+            if (patientId) {
+                // Update existing patient
+                const index = patients.findIndex(p => p.id === parseInt(patientId));
+                patients[index] = patientData;
+                showNotification('تم تحديث بيانات المريض بنجاح', 'success');
+            } else {
+                // Add new patient
+                patients.push(patientData);
+                showNotification('تم إضافة المريض بنجاح', 'success');
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('hospitalPatients', JSON.stringify(patients));
+            
+            // Update UI
+            loadStats();
+            loadPatientsTable();
+            
+            // Close modal
+            closePatientModal();
+        }
+        
+        function editPatient(id) {
+            openPatientModal(id);
+        }
+        
+        function deletePatient(id) {
+            if (confirm('هل أنت متأكد من حذف هذا المريض؟')) {
+                // Check if patient has appointments
+                const hasAppointments = appointments.some(a => a.patientId === id);
+                
+                if (hasAppointments) {
+                    if (!confirm('هذا المريض لديه مواعيد مرتبطة. حذف المريض سيزيل جميع مواعيده أيضاً. هل تريد الاستمرار؟')) {
+                        return;
+                    }
+                    
+                    // Delete patient's appointments
+                    appointments = appointments.filter(a => a.patientId !== id);
+                    localStorage.setItem('hospitalAppointments', JSON.stringify(appointments));
+                }
+                
+                // Delete patient
+                patients = patients.filter(p => p.id !== id);
+                localStorage.setItem('hospitalPatients', JSON.stringify(patients));
+                
+                // Update UI
+                loadStats();
+                loadPatientsTable();
+                loadAppointmentsTable();
+                loadTodayAppointments();
+                
+                showNotification('تم حذف المريض بنجاح', 'success');
+            }
+        }
+        
+        // Appointment modal functions
+        function openAppointmentModal(appointmentId = null) {
+            const modal = document.getElementById('appointmentModal');
+            const form = document.getElementById('appointmentForm');
+            const modalTitle = document.getElementById('appointmentModalTitle');
+            const patientSelect = document.getElementById('appointmentPatient');
+            
+            // Populate patient select
+            patientSelect.innerHTML = '<option value="">اختر المريض</option>' +
+                patients.map(p => `<option value="${p.id}">${p.name} (${p.id})</option>`).join('');
+            
+            if (appointmentId) {
+                // Edit mode
+                modalTitle.textContent = 'تعديل الموعد';
+                const appointment = appointments.find(a => a.id === appointmentId);
+                
+                if (appointment) {
+                    document.getElementById('appointmentId').value = appointment.id;
+                    document.getElementById('appointmentPatient').value = appointment.patientId;
+                    document.getElementById('appointmentDate').value = appointment.date;
+                    document.getElementById('appointmentTime').value = appointment.time;
+                    document.getElementById('appointmentDepartment').value = appointment.department;
+                    document.getElementById('appointmentStatus').value = appointment.status;
+                    document.getElementById('appointmentReason').value = appointment.reason || '';
+                }
+            } else {
+                // Add mode
+                modalTitle.textContent = 'حجز موعد جديد';
+                form.reset();
+                document.getElementById('appointmentId').value = '';
+                document.getElementById('appointmentDate').value = todayFormatted;
+                
+                // Set default time to next hour
+                const nextHour = new Date();
+                nextHour.setHours(nextHour.getHours() + 1, 0, 0, 0);
+                document.getElementById('appointmentTime').value = nextHour.toTimeString().slice(0, 5);
+            }
+            
+            modal.style.display = 'flex';
+        }
+        
+        function closeAppointmentModal() {
+            document.getElementById('appointmentModal').style.display = 'none';
+            document.getElementById('appointmentForm').reset();
+        }
+        
+        function saveAppointment(e) {
+            e.preventDefault();
+            
+            const appointmentId = document.getElementById('appointmentId').value;
+            const appointmentData = {
+                id: appointmentId ? parseInt(appointmentId) : currentAppointmentId++,
+                patientId: parseInt(document.getElementById('appointmentPatient').value),
+                date: document.getElementById('appointmentDate').value,
+                time: document.getElementById('appointmentTime').value,
+                department: document.getElementById('appointmentDepartment').value,
+                status: document.getElementById('appointmentStatus').value,
+                reason: document.getElementById('appointmentReason').value
+            };
+            
+            if (appointmentId) {
+                // Update existing appointment
+                const index = appointments.findIndex(a => a.id === parseInt(appointmentId));
+                appointments[index] = appointmentData;
+                showNotification('تم تحديث الموعد بنجاح', 'success');
+            } else {
+                // Add new appointment
+                appointments.push(appointmentData);
+                showNotification('تم حجز الموعد بنجاح', 'success');
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('hospitalAppointments', JSON.stringify(appointments));
+            
+            // Update UI
+            loadStats();
+            loadAppointmentsTable();
+            loadTodayAppointments();
+            loadCalendar();
+            
+            // Close modal
+            closeAppointmentModal();
+        }
+        
+        function editAppointment(id) {
+            openAppointmentModal(id);
+        }
+        
+        function deleteAppointment(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الموعد؟')) {
+                appointments = appointments.filter(a => a.id !== id);
+                localStorage.setItem('hospitalAppointments', JSON.stringify(appointments));
+                
+                // Update UI
+                loadStats();
+                loadAppointmentsTable();
+                loadTodayAppointments();
+                loadCalendar();
+                
+                showNotification('تم حذف الموعد بنجاح', 'success');
+            }
+        }
+        
+        // Utility function to show notifications
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.padding = '15px 20px';
+            notification.style.borderRadius = '8px';
+            notification.style.color = 'white';
+            notification.style.fontWeight = '600';
+            notification.style.zIndex = '10000';
+            notification.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+            notification.style.transition = 'all 0.3s ease';
+            
+            // Set background color based on type
+            if (type === 'success') {
+                notification.style.backgroundColor = 'var(--accent-color)';
+            } else if (type === 'error') {
+                notification.style.backgroundColor = 'var(--danger-color)';
+            } else {
+                notification.style.backgroundColor = 'var(--primary-color)';
+            }
+            
+            // Add to page
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateY(-10px)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+        
+        // Add some sample data if empty
+        if (patients.length === 0) {
+            patients = [
+                {id: 1, name: "أحمد محمد", age: 35, gender: "ذكر", phone: "0123456789", address: "القاهرة", registrationDate: "2023-10-15"},
+                {id: 2, name: "سارة خالد", age: 28, gender: "أنثى", phone: "0123456790", address: "الإسكندرية", registrationDate: "2023-10-20"},
+                {id: 3, name: "محمد علي", age: 45, gender: "ذكر", phone: "0123456791", address: "الجيزة", registrationDate: "2023-10-25"},
+                {id: 4, name: "فاطمة عمر", age: 32, gender: "أنثى", phone: "0123456792", address: "المنصورة", registrationDate: "2023-11-01"}
+            ];
+            localStorage.setItem('hospitalPatients', JSON.stringify(patients));
+            currentPatientId = 5;
+        }
+        
+        if (appointments.length === 0) {
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+            const tomorrowFormatted = formatDate(tomorrow);
+            
+            appointments = [
+                {id: 1, patientId: 1, date: todayFormatted, time: "10:00", department: "العيادة العامة", status: "مؤكد", reason: "كشف دوري"},
+                {id: 2, patientId: 2, date: todayFormatted, time: "11:30", department: "طب القلب", status: "معلق", reason: "ألم في الصدر"},
+                {id: 3, patientId: 3, date: tomorrowFormatted, time: "09:00", department: "طب الأعصاب", status: "مؤكد", reason: "صداع مزمن"},
+                {id: 4, patientId: 4, date: tomorrowFormatted, time: "14:00", department: "طب الأطفال", status: "مؤكد", reason: "كشف للطفل"}
+            ];
+            localStorage.setItem('hospitalAppointments', JSON.stringify(appointments));
+            currentAppointmentId = 5;
+        }
+    </script>
+</body>
+</html>
